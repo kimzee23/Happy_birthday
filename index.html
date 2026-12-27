@@ -16,9 +16,11 @@ button,a{font:inherit}
 button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--berry);outline-offset:4px}
 img{display:block;max-width:100%}
 [hidden]{display:none!important}
-.topbar{height:76px;max-width:1200px;margin:auto;padding:0 36px;display:flex;align-items:center;justify-content:space-between}
+.topbar{height:76px;max-width:1200px;margin:auto;padding:0 36px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .monogram{font:800 1rem "Fraunces",serif;letter-spacing:.08em;color:var(--berry)}
-.top-note{font-size:.77rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.top-note{font-size:.77rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#mute{flex:none;border:1px solid var(--line);border-radius:99px;padding:9px 14px;background:#fff;color:var(--berry);font-size:.82rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .2s,transform .2s}
+#mute:hover{background:#f4e3d8;transform:translateY(-1px)}
 .hero{max-width:1200px;min-height:650px;margin:auto;padding:38px 36px 72px;display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:7%;position:relative}
 .hero-copy{padding:24px 0 40px;position:relative;z-index:1}
 .eyebrow,.section-kicker{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--berry)}
@@ -65,7 +67,6 @@ h1,h2,.letter{font-family:"Fraunces",Georgia,serif}
 .letter p{max-width:560px;color:#62545a}
 .letter .signoff{margin:28px 0 0;color:var(--berry);font:italic 1.35rem "Fraunces",Georgia,serif}
 footer{padding:28px 24px;text-align:center;background:#32232a;color:#f8eae1;font-size:.8rem;letter-spacing:.08em}
-#mute{position:fixed;z-index:5;right:22px;bottom:22px;border:1px solid #ffffff99;border-radius:99px;padding:12px 17px;background:var(--berry);color:#fff;box-shadow:0 8px 24px #24101930;cursor:pointer}
 .bit{position:fixed;z-index:10;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 dialog{max-width:95vw;max-height:95vh;padding:14px;border:0;background:#241a20;box-shadow:0 20px 80px #0008}
@@ -73,7 +74,9 @@ dialog::backdrop{background:#160d12dd}
 dialog img{max-width:90vw;max-height:86vh;object-fit:contain}
 .lightbox-close{position:absolute;top:18px;right:18px;border:0;border-radius:50%;width:40px;height:40px;background:#fff;color:var(--ink);font-size:1.5rem;cursor:pointer}
 @media(max-width:760px){
-  .topbar{height:64px;padding:0 22px}
+  .topbar{height:64px;padding:0 18px;gap:8px}
+  .top-note{font-size:.6rem;letter-spacing:.08em}
+  #mute{padding:8px 11px;font-size:.75rem}
   .hero{min-height:0;padding:36px 22px 54px;grid-template-columns:1fr;gap:30px}
   .hero-copy{padding:14px 0 0}
   .hero h1{font-size:clamp(4rem,17vw,7rem)}
@@ -88,8 +91,6 @@ dialog img{max-width:90vw;max-height:86vh;object-fit:contain}
   .video-grid{grid-template-columns:1fr;gap:16px}
   .video-section .section{padding-top:72px;padding-bottom:76px}
   .letter-wrap{padding-top:10px;padding-bottom:76px}
-  #mute{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:46px;height:46px;padding:0;display:grid;place-items:center;font-size:0}
-  #mute::after{content:"♫";font:700 1.2rem/1 "Nunito Sans",sans-serif}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -98,6 +99,7 @@ dialog img{max-width:90vw;max-height:86vh;object-fit:contain}
 <header class="topbar">
   <a class="monogram" href="#" aria-label="Back to the top">A <span aria-hidden="true">&hearts;</span> A</a>
   <span class="top-note">A little birthday love</span>
+  <button id="mute" type="button" aria-pressed="false" aria-label="Play music">Play music</button>
 </header>
 <main>
   <section class="hero" aria-labelledby="birthday-title">
@@ -181,7 +183,6 @@ dialog img{max-width:90vw;max-height:86vh;object-fit:contain}
   </section>
 </main>
 <footer>Made with love, just for you <span aria-hidden="true">&hearts;</span></footer>
-<button id="mute" type="button" aria-pressed="false" aria-label="Play birthday music">Play birthday music</button>
 <dialog id="lightbox" aria-label="Photo viewer">
   <button class="lightbox-close" type="button" aria-label="Close photo">&times;</button>
   <img alt="">
@@ -236,25 +237,40 @@ document.querySelectorAll(".video-card video").forEach(video => {
 
 const song = new Audio("./Seyi Vibez - Man of The Year (Lyric Video) - SeyiVibezVEVO.mp3");
 song.loop = true;
-song.preload = "none";
+song.preload = "auto";
 let playing = false;
 function updateMusicButton() {
-  const label = playing ? "Pause birthday music" : "Play birthday music";
+  const label = playing ? "Pause music" : "Play music";
   $("mute").textContent = label;
-  $("mute").setAttribute("aria-label", label);
+  $("mute").setAttribute("aria-label", `${label} (birthday song)`);
   $("mute").setAttribute("aria-pressed", String(playing));
 }
-$("mute").onclick = () => {
-  playing = !playing;
-  if (playing) {
-    song.play().catch(error => {
-      playing = false;
-      updateMusicButton();
-      console.error("Could not play birthday music.", error);
-    });
-  } else song.pause();
+song.addEventListener("play", () => {
+  playing = true;
   updateMusicButton();
+});
+song.addEventListener("pause", () => {
+  playing = false;
+  updateMusicButton();
+});
+function startMusic() {
+  song.play().then(() => {
+    playing = true;
+    updateMusicButton();
+  }).catch(error => {
+    playing = false;
+    updateMusicButton();
+    if (error.name !== "NotAllowedError") console.error("Could not play birthday music.", error);
+  });
+}
+$("mute").onclick = () => {
+  if (playing) {
+    song.pause();
+    playing = false;
+    updateMusicButton();
+  } else startMusic();
 };
+startMusic();
 document.querySelector(".primary-link").addEventListener("click", () => {
   for (let i = 0; i < 90; i++) {
     const c = document.createElement("i");
